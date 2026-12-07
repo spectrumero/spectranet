@@ -101,14 +101,17 @@ F_tbas_writerawfile:
 .globl F_tbas_loader
 F_tbas_loader:
 	push bc
-	ld (INTERPWKSPC+21), a	; save the type parameter
+	push af			; Keep the type off the filename buffer until OPEN returns.
 	ld (v_desave), de	; save address
 	ld de, O_RDONLY		; Open file read only
 	ld bc, 0x0000		; with no mode
 	call OPEN
+	pop de			; D = expected type. Preserve OPEN's carry and result in A.
 	pop bc
 	ret c			; return if the open operation fails
 	ld (v_vfs_curfd), a	; save the returned filehandle
+	ld a, d
+	ld (INTERPWKSPC+21), a	; The filename is no longer needed.
 	ld de, INTERPWKSPC	; set destination pointer to workspace
 	call F_tbas_getheader	; Fetch the header
 	jp c, J_cleanuperror	; on error, clean up and return
