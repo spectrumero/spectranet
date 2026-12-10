@@ -150,8 +150,11 @@ F_atoi8_u_impl:
 	dec hl		; point at last char of string
 	dec b
 	ld a, (hl)	; a = ascii byte
+	cp ':'
+	jr nc, .error5	; character > '9'
 	sub '0'		; set it
-	ld c, a		; store it	
+	jr c, .error5	; character < '0'
+	ld c, a		; store it
 	ld a, b		; check which digit
 	and a		; zero?
 	ret z		; done
@@ -160,7 +163,10 @@ F_atoi8_u_impl:
 	dec hl		; as before
 	dec b
 	ld a, (hl)
+	cp ':'
+	jr nc, .error5	; character > '9'
 	sub '0'
+	jr c, .error5	; character < '0'
 	ld d, a		; save it
 	rla		; times 2
 	rla		; times 4
@@ -179,6 +185,7 @@ F_atoi8_u_impl:
 	dec hl		; as before
 	ld a, (hl)
 	sub '0'
+	jr c, .error5	; character < '0'
 	cp 3
 	jp p, .error5	; hundreds >=3 won't fit in a byte
 	ld b, a
